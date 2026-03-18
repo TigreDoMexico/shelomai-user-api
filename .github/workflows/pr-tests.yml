@@ -1,0 +1,39 @@
+name: PR Tests
+
+on:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: shelomai
+          POSTGRES_USER: shelomai
+          POSTGRES_PASSWORD: shelomai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Run tests
+        working-directory: ShelomaiUserApi
+        run: ./gradlew test
+        env:
+          QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://localhost:5432/shelomai
+          QUARKUS_DATASOURCE_USERNAME: shelomai
+          QUARKUS_DATASOURCE_PASSWORD: shelomai
